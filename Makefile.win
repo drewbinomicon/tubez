@@ -1,0 +1,26 @@
+# Makefile.win - Pure Win32 Build of tubez.exe & installer.exe (32-bit Windows 95 OSR2 - Windows 11)
+# Copyright (C) 2026 Andrew D. Harris <andrew2325@gmail.com> with the help of Gemini. (GPL-3.0)
+# Zero FLTK or external libraries required. Compiles on MSYS2 MinGW32/MinGW64 or Linux MinGW-w64.
+CXX       ?= i686-w64-mingw32-g++
+WINDRES   ?= i686-w64-mingw32-windres
+TARGET    := tubez.exe
+INSTALLER := installer.exe
+
+CXXFLAGS  := -std=c++17 -Os -fno-rtti -Wall -Wextra -DWIN32 -D_WIN32_WINNT=0x0400
+WIN_LIBS  := -mwindows -static -s -Wl,--subsystem,windows:4.0 -lcomctl32 -lcomdlg32 -lshell32 -lgdi32 -luser32 -lole32 -luuid -ladvapi32 -lwininet
+
+all: $(TARGET) $(INSTALLER)
+
+win95_icons.o: win95_icons.rc win95_app.ico
+	$(WINDRES) win95_icons.rc -O coff -o $@
+
+$(TARGET): main_win.cpp win95_icons.h win95_icons.o
+	$(CXX) $(CXXFLAGS) main_win.cpp win95_icons.o -o $@ $(WIN_LIBS)
+	@ls -lh $(TARGET)
+
+$(INSTALLER): installer.cpp win95_icons.o
+	$(CXX) $(CXXFLAGS) installer.cpp win95_icons.o -o $@ $(WIN_LIBS)
+	@ls -lh $(INSTALLER)
+
+clean:
+	rm -f $(TARGET) $(INSTALLER) win95_icons.o
